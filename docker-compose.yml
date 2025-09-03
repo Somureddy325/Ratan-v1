@@ -1,0 +1,102 @@
+services:
+  # Application service
+  app:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      # Database configuration - Using Supabase
+      - DATABASE_URL=${SUPABASE_URL}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      
+      # Redis configuration
+      - REDIS_URL=redis://redis:6379/0
+      - USE_REDIS_CONNECTIONS=true
+      - REDIS_CONNECTION_TTL=1800
+      
+      # Security
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_ALGORITHM=${JWT_ALGORITHM}
+      - JWT_ISSUER=${JWT_ISSUER}
+      - JWT_EXPIRATION_HOURS=${JWT_EXPIRATION_HOURS}
+      - JWT_ACCESS_TOKEN_EXPIRE_MINUTES=60
+      
+      # WebSocket Authentication
+      - WEBSOCKET_AUTH_ENABLED=${WEBSOCKET_AUTH_ENABLED}
+      - WEBSOCKET_JWT_REQUIRED=${WEBSOCKET_JWT_REQUIRED}
+      - WEBSOCKET_AUTH_ROLLOUT_PERCENTAGE=${WEBSOCKET_AUTH_ROLLOUT_PERCENTAGE}
+      
+      # Application settings
+      - ENVIRONMENT=production
+      - LOG_LEVEL=info
+      - CORS_ORIGINS=http://localhost:3000,https://your-frontend-domain.com
+      
+      # OpenAI API (if used)
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      
+      # Supabase Configuration
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - astro-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # Redis for connection management and caching
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - astro-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Nginx reverse proxy (optional, for production)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - app
+    networks:
+      - astro-network
+    restart: unless-stopped
+    profiles:
+      - production
+
+volumes:
+  redis_data:
+
+networks:
+  astro-network:
+    driver: bridge

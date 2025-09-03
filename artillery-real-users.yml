@@ -1,0 +1,99 @@
+# Artillery.io Configuration for Real User ID Testing
+# ================================================
+
+config:
+  target: 'ws://localhost:8000'
+  phases:
+    # Phase 1: Gentle start (5 users/sec for 1 min)
+    - duration: 60
+      arrivalRate: 5
+      name: "Warm up"
+    
+    # Phase 2: Ramp up (10 users/sec for 2 min)
+    - duration: 120
+      arrivalRate: 10
+      name: "Ramp up"
+    
+    # Phase 3: Peak load (20 users/sec for 3 min)
+    - duration: 180
+      arrivalRate: 20
+      name: "Peak load"
+    
+    # Phase 4: Cool down (5 users/sec for 1 min)
+    - duration: 60
+      arrivalRate: 5
+      name: "Cool down"
+
+  # Load user IDs from CSV file
+  payload:
+    path: "./user_ids.csv"
+    fields:
+      - "user_id"
+      - "jwt_token"
+    order: sequence  # Use users in order
+
+scenarios:
+  - name: "Real User WebSocket Test"
+    weight: 100
+    engine: ws
+    flow:
+      # Connect with real user ID
+      - connect:
+          url: "/ws/assistant/{{ user_id }}{% if jwt_token %}?token={{ jwt_token }}{% endif %}"
+      
+      # Send authentication status check
+      - think: 2
+      
+      # Send initial astrology question
+      - send:
+          payload: |
+            {
+              "question": "What does my birth chart say about my personality and life path?",
+              "type": "question",
+              "timestamp": "{{ $timestamp }}"
+            }
+      
+      # Wait for response
+      - think: 10
+      
+      # Send follow-up question
+      - send:
+          payload: |
+            {
+              "question": "How do the current planetary transits affect my career?",
+              "type": "question",
+              "timestamp": "{{ $timestamp }}"
+            }
+      
+      # Send ping messages periodically
+      - loop:
+          count: 5
+          over:
+            - think: 30
+            - send:
+                payload: |
+                  {
+                    "type": "ping",
+                    "timestamp": "{{ $timestamp }}"
+                  }
+      
+      # Send final question
+      - send:
+          payload: |
+            {
+              "question": "What should I focus on for the next 6 months?",
+              "type": "question",
+              "timestamp": "{{ $timestamp }}"
+            }
+      
+      # Keep connection open
+      - think: 30
+
+# Metrics and reporting
+metrics:
+  - name: "response_time"
+    unit: "milliseconds"
+  - name: "connection_errors"
+    unit: "count"
+  - name: "message_success_rate"
+    unit: "percentage"

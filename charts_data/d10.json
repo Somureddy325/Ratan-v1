@@ -1,0 +1,89 @@
+{
+    "ascendant": {
+        "conjunct": [],
+        "degrees": "23° 22' 59.98\"",
+        "nakshatra": "Punarvasu",
+        "pada": 2,
+        "sign": "Gemini"
+    },
+    "notes": {
+        "ayanamsa": "Lahiri",
+        "chart_type": "Dashamsha (D10)",
+        "d1_ascendant_longitude": 8.338332665928455,
+        "house_system": "Whole Sign"
+    },
+    "planetary_positions": {
+        "Jupiter": {
+            "degrees": "6° 56' 48.62\"",
+            "house": 5,
+            "nakshatra": "Swati",
+            "pada": 1,
+            "retrograde": "",
+            "sign": "Libra"
+        },
+        "Ketu": {
+            "degrees": "26° 1' 39.87\"",
+            "house": 9,
+            "nakshatra": "Purva Bhadrapada",
+            "pada": 2,
+            "retrograde": "",
+            "sign": "Aquarius"
+        },
+        "Mars": {
+            "degrees": "26° 2' 16.60\"",
+            "house": 4,
+            "nakshatra": "Chitra",
+            "pada": 1,
+            "retrograde": "",
+            "sign": "Virgo"
+        },
+        "Mercury": {
+            "degrees": "6° 3' 4.65\"",
+            "house": 12,
+            "nakshatra": "Krittika",
+            "pada": 3,
+            "retrograde": "",
+            "sign": "Taurus"
+        },
+        "Moon": {
+            "degrees": "7° 42' 43.96\"",
+            "house": 1,
+            "nakshatra": "Ardra",
+            "pada": 1,
+            "retrograde": "",
+            "sign": "Gemini"
+        },
+        "Rahu": {
+            "degrees": "26° 1' 39.87\"",
+            "house": 3,
+            "nakshatra": "Purva Phalguni",
+            "pada": 4,
+            "retrograde": "R",
+            "sign": "Leo"
+        },
+        "Saturn": {
+            "degrees": "0° 4' 22.58\"",
+            "house": 12,
+            "nakshatra": "Krittika",
+            "pada": 2,
+            "retrograde": "R",
+            "sign": "Taurus"
+        },
+        "Sun": {
+            "degrees": "21° 48' 42.85\"",
+            "house": 4,
+            "nakshatra": "Hasta",
+            "pada": 4,
+            "retrograde": "",
+            "sign": "Virgo"
+        },
+        "Venus": {
+            "degrees": "28° 24' 34.83\"",
+            "house": 5,
+            "nakshatra": "Vishakha",
+            "pada": 3,
+            "retrograde": "",
+            "sign": "Libra"
+        }
+    }
+}

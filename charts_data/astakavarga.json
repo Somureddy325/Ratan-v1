@@ -1,0 +1,246 @@
+{
+    "ascendant": {
+        "degrees": "8° 20' 17\"",
+        "sign": "Aries"
+    },
+    "bhinnashtakavarga": {
+        "Jupiter": {
+            "Aquarius": 7,
+            "Aries": 4,
+            "Cancer": 4,
+            "Capricorn": 5,
+            "Gemini": 5,
+            "Leo": 5,
+            "Libra": 5,
+            "Pisces": 3,
+            "Sagittarius": 4,
+            "Scorpio": 4,
+            "Taurus": 5,
+            "Virgo": 5
+        },
+        "Mars": {
+            "Aquarius": 5,
+            "Aries": 3,
+            "Cancer": 1,
+            "Capricorn": 3,
+            "Gemini": 6,
+            "Leo": 5,
+            "Libra": 1,
+            "Pisces": 4,
+            "Sagittarius": 2,
+            "Scorpio": 2,
+            "Taurus": 3,
+            "Virgo": 4
+        },
+        "Mercury": {
+            "Aquarius": 5,
+            "Aries": 4,
+            "Cancer": 4,
+            "Capricorn": 5,
+            "Gemini": 5,
+            "Leo": 6,
+            "Libra": 0,
+            "Pisces": 7,
+            "Sagittarius": 3,
+            "Scorpio": 4,
+            "Taurus": 5,
+            "Virgo": 6
+        },
+        "Moon": {
+            "Aquarius": 5,
+            "Aries": 3,
+            "Cancer": 4,
+            "Capricorn": 6,
+            "Gemini": 6,
+            "Leo": 4,
+            "Libra": 5,
+            "Pisces": 3,
+            "Sagittarius": 3,
+            "Scorpio": 4,
+            "Taurus": 2,
+            "Virgo": 4
+        },
+        "Saturn": {
+            "Aquarius": 3,
+            "Aries": 3,
+            "Cancer": 4,
+            "Capricorn": 6,
+            "Gemini": 4,
+            "Leo": 1,
+            "Libra": 4,
+            "Pisces": 3,
+            "Sagittarius": 5,
+            "Scorpio": 2,
+            "Taurus": 2,
+            "Virgo": 2
+        },
+        "Sun": {
+            "Aquarius": 5,
+            "Aries": 5,
+            "Cancer": 3,
+            "Capricorn": 4,
+            "Gemini": 5,
+            "Leo": 4,
+            "Libra": 2,
+            "Pisces": 5,
+            "Sagittarius": 4,
+            "Scorpio": 4,
+            "Taurus": 3,
+            "Virgo": 4
+        },
+        "Venus": {
+            "Aquarius": 5,
+            "Aries": 4,
+            "Cancer": 3,
+            "Capricorn": 3,
+            "Gemini": 7,
+            "Leo": 4,
+            "Libra": 3,
+            "Pisces": 4,
+            "Sagittarius": 7,
+            "Scorpio": 4,
+            "Taurus": 5,
+            "Virgo": 3
+        }
+    },
+    "birth_details": {
+        "birth_date": "1980-05-01",
+        "birth_time": "05:15:20",
+        "latitude": 27.1767,
+        "longitude": 78.0081,
+        "timezone_offset": 5.5
+    },
+    "debug": {
+        "ayanamsa": "23.582335",
+        "julian_day": 2444360.4898148146
+    },
+    "notes": {
+        "ayanamsa": "Lahiri",
+        "ayanamsa_value": "23.582335",
+        "chart_type": "Rasi",
+        "house_system": "Whole Sign"
+    },
+    "planetary_positions": {
+        "Jupiter": {
+            "degrees": "6° 41' 40\"",
+            "sign": "Leo"
+        },
+        "Mars": {
+            "degrees": "5° 36' 13\"",
+            "sign": "Leo"
+        },
+        "Mercury": {
+            "degrees": "3° 36' 18\"",
+            "sign": "Aries"
+        },
+        "Moon": {
+            "degrees": "24° 46' 16\"",
+            "sign": "Libra"
+        },
+        "Saturn": {
+            "degrees": "27° 0' 26\"",
+            "sign": "Leo"
+        },
+        "Sun": {
+            "degrees": "17° 10' 52\"",
+            "sign": "Aries"
+        },
+        "Venus": {
+            "degrees": "29° 50' 27\"",
+            "sign": "Taurus"
+        }
+    },
+    "sarvashtakavarga": {
+        "houses": {
+            "House 1": 26,
+            "House 10": 32,
+            "House 11": 35,
+            "House 12": 29,
+            "House 2": 25,
+            "House 3": 38,
+            "House 4": 23,
+            "House 5": 29,
+            "House 6": 28,
+            "House 7": 20,
+            "House 8": 24,
+            "House 9": 28
+        },
+        "matrix_table": [
+            {
+                "Bindus": 26,
+                "House": 1,
+                "Sign": "Aries"
+            },
+            {
+                "Bindus": 25,
+                "House": 2,
+                "Sign": "Taurus"
+            },
+            {
+                "Bindus": 38,
+                "House": 3,
+                "Sign": "Gemini"
+            },
+            {
+                "Bindus": 23,
+                "House": 4,
+                "Sign": "Cancer"
+            },
+            {
+                "Bindus": 29,
+                "House": 5,
+                "Sign": "Leo"
+            },
+            {
+                "Bindus": 28,
+                "House": 6,
+                "Sign": "Virgo"
+            },
+            {
+                "Bindus": 20,
+                "House": 7,
+                "Sign": "Libra"
+            },
+            {
+                "Bindus": 24,
+                "House": 8,
+                "Sign": "Scorpio"
+            },
+            {
+                "Bindus": 28,
+                "House": 9,
+                "Sign": "Sagittarius"
+            },
+            {
+                "Bindus": 32,
+                "House": 10,
+                "Sign": "Capricorn"
+            },
+            {
+                "Bindus": 35,
+                "House": 11,
+                "Sign": "Aquarius"
+            },
+            {
+                "Bindus": 29,
+                "House": 12,
+                "Sign": "Pisces"
+            }
+        ],
+        "signs": {
+            "Aquarius": 35,
+            "Aries": 26,
+            "Cancer": 23,
+            "Capricorn": 32,
+            "Gemini": 38,
+            "Leo": 29,
+            "Libra": 20,
+            "Pisces": 29,
+            "Sagittarius": 28,
+            "Scorpio": 24,
+            "Taurus": 25,
+            "Virgo": 28
+        }
+    },
+    "user_name": "Tumul Rathi"
+}

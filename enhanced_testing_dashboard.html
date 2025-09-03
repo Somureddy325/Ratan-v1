@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astro Ratan - Real User Authentication & Scale Testing Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .auth-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .auth-section h2 {
+            color: #5a67d8;
+            margin-bottom: 25px;
+            font-size: 1.6em;
+            text-align: center;
+        }
+
+        .auth-steps {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .auth-step {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 3px solid #e2e8f0;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .auth-step.active {
+            border-color: #5a67d8;
+            background: #edf2f7;
+            transform: scale(1.02);
+        }
+
+        .auth-step.completed {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .auth-step h4 {
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #5a67d8;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button.danger {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        }
+
+        .button.success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .testing-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .testing-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .scale-test-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .scale-test-card:hover {
+            border-color: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .scale-test-card.running {
+            border-color: #f6ad55;
+            background: #fffaf0;
+        }
+
+        .scale-test-card.completed {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .results-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 5px 5px 5px 0;
+        }
+
+        .status.connected {
+            background: #48bb78;
+            color: white;
+        }
+
+        .status.disconnected {
+            background: #f56565;
+            color: white;
+        }
+
+        .status.pending {
+            background: #f6ad55;
+            color: white;
+        }
+
+        .status.authenticated {
+            background: #5a67d8;
+            color: white;
+        }
+
+        .log-container {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .log-entry.success {
+            color: #68d391;
+        }
+
+        .log-entry.error {
+            color: #fc8181;
+        }
+
+        .log-entry.warning {
+            color: #f6e05e;
+        }
+
+        .log-entry.info {
+            color: #63b3ed;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #5a67d8;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .auth-steps {
+                flex-direction: column;
+            }
+            
+            .testing-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 Astro Ratan Testing Dashboard</h1>
+            <p>Real User Authentication & Scale Testing Platform</p>
+            <div class="user-id" id="displayUserId">Target User ID: 4bb66ab8-a7c2-4859-b4b2-ce088fe54105</div>
+        </div>
+
+        <!-- Authentication Section -->
+        <div class="auth-section">
+            <h2>🔐 Step 1: Authentication Flow</h2>
+            
+            <div class="auth-steps">
+                <div class="auth-step active" id="step1">
+                    <h4>📱 Phone Number</h4>
+                    <p>Enter your phone number</p>
+                </div>
+                <div class="auth-step" id="step2">
+                    <h4>📨 Request OTP</h4>
+                    <p>Send OTP to your phone</p>
+                </div>
+                <div class="auth-step" id="step3">
+                    <h4>🔑 Enter OTP</h4>
+                    <p>Manually enter the OTP</p>
+                </div>
+                <div class="auth-step" id="step4">
+                    <h4>🎯 Get JWT</h4>
+                    <p>Retrieve authentication token</p>
+                </div>
+            </div>
+
+            <div id="authForm">
+                <!-- Step 1: Phone Number -->
+                <div id="phoneStep" class="form-group">
+                    <label for="phoneNumber">Phone Number (with country code):</label>
+                    <input type="tel" id="phoneNumber" placeholder="+1234567890" value="+1234567890">
+                    <button class="button" onclick="sendOTP()">Send OTP</button>
+                </div>
+
+                <!-- Step 2: OTP Entry (hidden initially) -->
+                <div id="otpStep" style="display: none;">
+                    <div class="form-group">
+                        <label for="otpCode">Enter OTP:</label>
+                        <input type="text" id="otpCode" placeholder="123456" maxlength="6">
+                        <input type="hidden" id="orderId">
+                    </div>
+                    <button class="button" onclick="verifyOTP()">Verify OTP</button>
+                    <button class="button" onclick="resetAuth()">Reset</button>
+                </div>
+
+                <!-- Step 3: JWT Display (hidden initially) -->
+                <div id="jwtStep" style="display: none;">
+                    <div class="form-group">
+                        <label>JWT Token:</label>
+                        <textarea id="jwtToken" readonly rows="4" style="width: 100%; padding: 10px; border-radius: 8px;"></textarea>
+                    </div>
+                    <span class="status authenticated">✅ Authenticated Successfully</span>
+                    
+                    <!-- Automatic WebSocket Test Status -->
+                    <div id="autoTestStatus" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; border: 2px solid #e2e8f0;">
+                        <h4 style="margin-bottom: 10px; color: #5a67d8;">🚀 Automatic WebSocket Test</h4>
+                        <div id="autoTestProgress">
+                            <span class="status pending" id="autoTestStatusBadge">Preparing...</span>
+                            <div class="progress-bar" style="margin: 10px 0;">
+                                <div class="progress-fill" id="autoTestProgressFill" style="width: 0%;"></div>
+                            </div>
+                            <div id="autoTestDetails" style="font-size: 0.9em; color: #718096;">
+                                Automatic connection will start in 1 second...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="button success" onclick="startTesting()">Proceed to Scale Testing</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testing Section -->
+        <div class="testing-section" id="testingSection" style="display: none;">
+            <h2>🚀 Step 2: Automated Scale Testing</h2>
+            
+            <div class="testing-controls">
+                <div class="scale-test-card" onclick="runScaleTest(1)">
+                    <h4>Single Connection</h4>
+                    <p>Test 1 WebSocket connection</p>
+                    <span class="status" id="status-1">Ready</span>
+                </div>
+                
+                <div class="scale-test-card" onclick="runScaleTest(10)">
+                    <h4>Small Scale</h4>
+                    <p>Test 10 concurrent connections</p>
+                    <span class="status" id="status-10">Ready</span>
+                </div>
+                
+                <div class="scale-test-card" onclick="runScaleTest(50)">
+                    <h4>Medium Scale</h4>
+                    <p>Test 50 concurrent connections</p>
+                    <span class="status" id="status-50">Ready</span>
+                </div>
+                
+                <div class="scale-test-card" onclick="runScaleTest(100)">
+                    <h4>Large Scale</h4>
+                    <p>Test 100 concurrent connections</p>
+                    <span class="status" id="status-100">Ready</span>
+                </div>
+                
+                <div class="scale-test-card" onclick="runScaleTest(500)">
+                    <h4>High Scale</h4>
+                    <p>Test 500 concurrent connections</p>
+                    <span class="status" id="status-500">Ready</span>
+                </div>
+                
+                <div class="scale-test-card" onclick="runScaleTest(1000)">
+                    <h4>Extreme Scale</h4>
+                    <p>Test 1000 concurrent connections</p>
+                    <span class="status" id="status-1000">Ready</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button class="button success" onclick="runAllTests()">🎯 Run All Scale Tests</button>
+                <button class="button" onclick="runCustomTest()">⚙️ Custom Test</button>
+                <button class="button danger" onclick="stopAllTests()">🛑 Stop All Tests</button>
+            </div>
+
+            <div id="customTestForm" style="display: none; margin-top: 20px;">
+                <div class="form-group">
+                    <label for="customConnections">Number of Connections:</label>
+                    <input type="number" id="customConnections" min="1" max="10000" value="100">
+                </div>
+                <div class="form-group">
+                    <label for="testDuration">Test Duration (seconds):</label>
+                    <input type="number" id="testDuration" min="10" max="300" value="30">
+                </div>
+                <button class="button" onclick="executeCustomTest()">Execute Custom Test</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section">
+            <h2>📊 Real-Time Results & Monitoring</h2>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="totalConnections">0</div>
+                    <div class="metric-label">Total Connections</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="successfulConnections">0</div>
+                    <div class="metric-label">Successful</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="failedConnections">0</div>
+                    <div class="metric-label">Failed</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="avgResponseTime">0ms</div>
+                    <div class="metric-label">Avg Response Time</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="activeConnections">0</div>
+                    <div class="metric-label">Active Now</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="messagesExchanged">0</div>
+                    <div class="metric-label">Messages Sent</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+
+            <div class="log-container" id="logContainer">
+                <div class="log-entry info">🚀 Dashboard initialized. Ready for authentication...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let jwtToken = null;
+        let activeTests = new Set();
+        let testResults = {
+            totalConnections: 0,
+            successfulConnections: 0,
+            failedConnections: 0,
+            responseTimes: [],
+            activeConnections: 0,
+            messagesExchanged: 0
+        };
+
+        // API endpoints
+        const API_BASE = 'http://localhost:8000/api';
+        const WS_BASE = 'ws://localhost:8000/api/ws/ws/assistant';
+        const USER_ID = '4bb66ab8-a7c2-4859-b4b2-ce088fe54105';
+
+        // Logging function
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            
+            let icon = '📝';
+            if (type === 'success') icon = '✅';
+            else if (type === 'error') icon = '❌';
+            else if (type === 'warning') icon = '⚠️';
+            else if (type === 'info') icon = 'ℹ️';
+            
+            logEntry.textContent = `[${timestamp}] ${icon} ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Update progress
+        function updateProgress(percentage) {
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        // Update metrics
+        function updateMetrics() {
+            document.getElementById('totalConnections').textContent = testResults.totalConnections;
+            document.getElementById('successfulConnections').textContent = testResults.successfulConnections;
+            document.getElementById('failedConnections').textContent = testResults.failedConnections;
+            document.getElementById('activeConnections').textContent = testResults.activeConnections;
+            document.getElementById('messagesExchanged').textContent = testResults.messagesExchanged;
+            
+            const avgTime = testResults.responseTimes.length > 0 
+                ? Math.round(testResults.responseTimes.reduce((a, b) => a + b, 0) / testResults.responseTimes.length)
+                : 0;
+            document.getElementById('avgResponseTime').textContent = avgTime + 'ms';
+        }
+
+        // Authentication functions
+        async function sendOTP() {
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            
+            if (!phoneNumber) {
+                log('Please enter a phone number', 'error');
+                return;
+            }
+
+            try {
+                log(`Sending OTP to ${phoneNumber}...`, 'info');
+                
+                const response = await fetch(`${API_BASE}/auth/send-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        phone_number: phoneNumber
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success && data.order_id) {
+                    log(`OTP sent successfully! Order ID: ${data.order_id}`, 'success');
+                    document.getElementById('orderId').value = data.order_id;
+                    
+                    // Move to next step
+                    document.getElementById('step1').classList.add('completed');
+                    document.getElementById('step1').classList.remove('active');
+                    document.getElementById('step2').classList.add('completed');
+                    document.getElementById('step3').classList.add('active');
+                    
+                    document.getElementById('phoneStep').style.display = 'none';
+                    document.getElementById('otpStep').style.display = 'block';
+                } else {
+                    log(`Failed to send OTP: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                log(`Error sending OTP: ${error.message}`, 'error');
+            }
+        }
+
+        async function verifyOTP() {
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const otpCode = document.getElementById('otpCode').value;
+            const orderId = document.getElementById('orderId').value;
+            
+            if (!otpCode) {
+                log('Please enter the OTP code', 'error');
+                return;
+            }
+
+            try {
+                log('Verifying OTP...', 'info');
+                
+                const response = await fetch(`${API_BASE}/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        phone_number: phoneNumber,
+                        otp: otpCode,
+                        order_id: orderId
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success && data.access_token) {
+                    jwtToken = data.access_token;
+                    log('OTP verified successfully! JWT token obtained.', 'success');
+                    
+                    // Move to next step
+                    document.getElementById('step3').classList.add('completed');
+                    document.getElementById('step3').classList.remove('active');
+                    document.getElementById('step4').classList.add('completed');
+                    
+                    document.getElementById('otpStep').style.display = 'none';
+                    document.getElementById('jwtStep').style.display = 'block';
+                    document.getElementById('jwtToken').value = jwtToken;
+                    
+                    if (data.user_data) {
+                        log(`User authenticated: ${data.user_data.full_name} (${data.user_data.user_id})`, 'info');
+                    }
+                    
+                    // 🚀 AUTOMATIC WEBSOCKET CONNECTION AND MESSAGE SENDING
+                    log('🚀 Auto-connecting to WebSocket and sending test message...', 'info');
+                    setTimeout(() => {
+                        automaticWebSocketTest();
+                    }, 1000);
+                } else {
+                    log(`OTP verification failed: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                log(`Error verifying OTP: ${error.message}`, 'error');
+            }
+        }
+
+        function resetAuth() {
+            // Reset all steps
+            document.querySelectorAll('.auth-step').forEach(step => {
+                step.classList.remove('active', 'completed');
+            });
+            document.getElementById('step1').classList.add('active');
+            
+            // Reset form visibility
+            document.getElementById('phoneStep').style.display = 'block';
+            document.getElementById('otpStep').style.display = 'none';
+            document.getElementById('jwtStep').style.display = 'none';
+            document.getElementById('testingSection').style.display = 'none';
+            
+            // Clear form data
+            document.getElementById('otpCode').value = '';
+            document.getElementById('orderId').value = '';
+            document.getElementById('jwtToken').value = '';
+            jwtToken = null;
+            
+            log('Authentication reset. Please start over.', 'info');
+        }
+
+        function startTesting() {
+            if (!jwtToken) {
+                log('JWT token is required for testing', 'error');
+                return;
+            }
+            
+            document.getElementById('testingSection').style.display = 'block';
+            log('Testing section activated. Ready for scale testing!', 'success');
+        }
+
+        // 🚀 AUTOMATIC WEBSOCKET CONNECTION AND MESSAGE SENDING
+        async function automaticWebSocketTest() {
+            if (!jwtToken) {
+                log('JWT token is required for WebSocket connection', 'error');
+                return;
+            }
+            
+            // Update progress indicators
+            const statusBadge = document.getElementById('autoTestStatusBadge');
+            const progressFill = document.getElementById('autoTestProgressFill');
+            const details = document.getElementById('autoTestDetails');
+            
+            statusBadge.textContent = 'Connecting...';
+            statusBadge.className = 'status pending';
+            progressFill.style.width = '20%';
+            details.textContent = 'Establishing WebSocket connection...';
+            
+            log('🔗 Establishing automatic WebSocket connection...', 'info');
+            
+            const wsUrl = `${WS_BASE}/${USER_ID}?token=${jwtToken}`;
+            
+            try {
+                const ws = new WebSocket(wsUrl);
+                let authReceived = false;
+                let messageResponseReceived = false;
+                const startTime = Date.now();
+                
+                ws.onopen = () => {
+                    log('✅ WebSocket connection established successfully!', 'success');
+                    statusBadge.textContent = 'Connected';
+                    statusBadge.className = 'status connected';
+                    progressFill.style.width = '40%';
+                    details.textContent = 'Connection established, waiting for authentication...';
+                    testResults.activeConnections++;
+                    updateMetrics();
+                };
+                
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    const responseTime = Date.now() - startTime;
+                    
+                    if (data.type === 'auth_status' && !authReceived) {
+                        authReceived = true;
+                        if (data.authenticated) {
+                            log(`🔐 Authentication successful! User: ${data.user_id}`, 'success');
+                            statusBadge.textContent = 'Authenticated';
+                            statusBadge.className = 'status authenticated';
+                            progressFill.style.width = '60%';
+                            details.textContent = 'Authenticated successfully, sending test message...';
+                            
+                            log('📤 Sending automatic test message...', 'info');
+                            
+                            // Send automatic test message
+                            const testMessage = {
+                                type: 'message',
+                                question: 'Hello! This is an automatic test message after OTP verification. Can you tell me a quick insight about my birth chart?',
+                                timestamp: new Date().toISOString()
+                            };
+                            
+                            ws.send(JSON.stringify(testMessage));
+                            testResults.messagesExchanged++;
+                            updateMetrics();
+                            log('✅ Test message sent successfully!', 'success');
+                            
+                            statusBadge.textContent = 'Processing...';
+                            statusBadge.className = 'status pending';
+                            progressFill.style.width = '80%';
+                            details.textContent = 'Message sent, waiting for AI response (may take 30-300 seconds)...';
+                        } else {
+                            log('❌ WebSocket authentication failed', 'error');
+                            statusBadge.textContent = 'Auth Failed';
+                            statusBadge.className = 'status disconnected';
+                            details.textContent = 'Authentication failed';
+                            ws.close();
+                        }
+                    } else if (data.type === 'response' && !messageResponseReceived) {
+                        messageResponseReceived = true;
+                        testResults.responseTimes.push(responseTime);
+                        testResults.successfulConnections++;
+                        updateMetrics();
+                        
+                        log(`📥 Received AI response in ${responseTime}ms!`, 'success');
+                        log(`🌟 Response preview: ${data.data?.answer?.substring(0, 100)}...`, 'info');
+                        
+                        statusBadge.textContent = 'Complete!';
+                        statusBadge.className = 'status connected';
+                        progressFill.style.width = '100%';
+                        details.textContent = `✅ Test completed successfully in ${responseTime}ms! AI response received.`;
+                        
+                        // Show testing section automatically
+                        document.getElementById('testingSection').style.display = 'block';
+                        log('🎯 Automatic test completed! Scale testing is now available.', 'success');
+                        
+                        // Close connection after successful test
+                        setTimeout(() => {
+                            ws.close();
+                        }, 2000);
+                        
+                    } else if (data.type === 'error') {
+                        log(`❌ Error response: ${data.message}`, 'error');
+                        statusBadge.textContent = 'Error';
+                        statusBadge.className = 'status disconnected';
+                        details.textContent = `Error: ${data.message}`;
+                        testResults.failedConnections++;
+                        updateMetrics();
+                    }
+                };
+                
+                ws.onerror = (error) => {
+                    clearInterval(pingInterval);
+                    log(`❌ WebSocket error: ${error}`, 'error');
+                    statusBadge.textContent = 'Error';
+                    statusBadge.className = 'status disconnected';
+                    details.textContent = 'WebSocket connection error';
+                    testResults.failedConnections++;
+                    updateMetrics();
+                };
+                
+                ws.onclose = (event) => {
+                    clearInterval(pingInterval);
+                    if (testResults.activeConnections > 0) {
+                        testResults.activeConnections--;
+                        updateMetrics();
+                    }
+                    
+                    if (event.code === 1000) {
+                        log('🔌 WebSocket connection closed normally', 'info');
+                        if (!messageResponseReceived) {
+                            statusBadge.textContent = 'Timeout';
+                            statusBadge.className = 'status disconnected';
+                            details.textContent = 'Connection closed before receiving response (may still be processing)';
+                        }
+                    } else {
+                        log(`🔌 WebSocket connection closed with code: ${event.code}`, 'warning');
+                        if (!messageResponseReceived) {
+                            statusBadge.textContent = 'Disconnected';
+                            statusBadge.className = 'status disconnected';
+                            details.textContent = `Connection closed with code: ${event.code}`;
+                        }
+                    }
+                };
+                
+                // Keep connection alive with periodic pings
+                const pingInterval = setInterval(() => {
+                    if (ws.readyState === WebSocket.OPEN && !messageResponseReceived) {
+                        // Send a valid ping message that passes validation
+                        ws.send(JSON.stringify({
+                            type: 'ping', 
+                            message: 'ping'  // Add required field for validation
+                        }));
+                        log('📡 Keeping connection alive...', 'info');
+                    }
+                }, 30000); // Ping every 30 seconds
+
+                // Set timeout for the automatic test
+                setTimeout(() => {
+                    clearInterval(pingInterval);
+                    if (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN) {
+                        if (!messageResponseReceived) {
+                            log('⏰ Automatic test timeout after 300 seconds (processing may still be ongoing)', 'warning');
+                            log('💡 Note: Astrological analysis can take 30-120 seconds for complete processing', 'info');
+                            statusBadge.textContent = 'Timeout';
+                            statusBadge.className = 'status disconnected';
+                            details.textContent = '⏰ Timeout after 300s (processing may still be ongoing on server)';
+                        }
+                        ws.close();
+                    }
+                }, 300000); // 5 minutes timeout for complete astrological processing
+                
+            } catch (error) {
+                log(`❌ Failed to create WebSocket connection: ${error.message}`, 'error');
+                statusBadge.textContent = 'Failed';
+                statusBadge.className = 'status disconnected';
+                details.textContent = `Failed to connect: ${error.message}`;
+                testResults.failedConnections++;
+                updateMetrics();
+            }
+        }
+
+        // WebSocket testing functions
+        async function createWebSocketConnection(connectionId, token) {
+            return new Promise((resolve) => {
+                const startTime = Date.now();
+                const wsUrl = `${WS_BASE}/${USER_ID}?token=${token}`;
+                
+                try {
+                    const ws = new WebSocket(wsUrl);
+                    
+                    ws.onopen = () => {
+                        testResults.activeConnections++;
+                        updateMetrics();
+                        
+                        // Send test message
+                        const message = {
+                            type: 'message',
+                            question: `Test message from connection ${connectionId}`,
+                            timestamp: new Date().toISOString()
+                        };
+                        ws.send(JSON.stringify(message));
+                        testResults.messagesExchanged++;
+                    };
+                    
+                    ws.onmessage = (event) => {
+                        const responseTime = Date.now() - startTime;
+                        testResults.responseTimes.push(responseTime);
+                        testResults.successfulConnections++;
+                        updateMetrics();
+                        
+                        resolve({
+                            success: true,
+                            connectionId,
+                            responseTime,
+                            data: JSON.parse(event.data)
+                        });
+                        
+                        // Close connection after receiving response
+                        setTimeout(() => {
+                            ws.close();
+                            testResults.activeConnections--;
+                            updateMetrics();
+                        }, 1000);
+                    };
+                    
+                    ws.onerror = () => {
+                        testResults.failedConnections++;
+                        updateMetrics();
+                        resolve({
+                            success: false,
+                            connectionId,
+                            error: 'WebSocket error'
+                        });
+                    };
+                    
+                    ws.onclose = () => {
+                        if (testResults.activeConnections > 0) {
+                            testResults.activeConnections--;
+                            updateMetrics();
+                        }
+                    };
+                    
+                    // Timeout handling
+                    setTimeout(() => {
+                        if (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN) {
+                            ws.close();
+                            testResults.failedConnections++;
+                            testResults.activeConnections--;
+                            updateMetrics();
+                            resolve({
+                                success: false,
+                                connectionId,
+                                error: 'Connection timeout'
+                            });
+                        }
+                    }, 15000);
+                    
+                } catch (error) {
+                    testResults.failedConnections++;
+                    updateMetrics();
+                    resolve({
+                        success: false,
+                        connectionId,
+                        error: error.message
+                    });
+                }
+            });
+        }
+
+        async function runScaleTest(connectionCount) {
+            if (!jwtToken) {
+                log('Please authenticate first before running tests', 'error');
+                return;
+            }
+            
+            if (activeTests.has(connectionCount)) {
+                log(`Test with ${connectionCount} connections is already running`, 'warning');
+                return;
+            }
+            
+            activeTests.add(connectionCount);
+            const statusElement = document.getElementById(`status-${connectionCount}`);
+            statusElement.textContent = 'Running';
+            statusElement.className = 'status pending';
+            
+            log(`Starting scale test with ${connectionCount} concurrent connections...`, 'info');
+            
+            const promises = [];
+            testResults.totalConnections += connectionCount;
+            
+            for (let i = 1; i <= connectionCount; i++) {
+                promises.push(createWebSocketConnection(i, jwtToken));
+                
+                // Update progress
+                updateProgress((i / connectionCount) * 100);
+                updateMetrics();
+                
+                // Small delay to prevent overwhelming the server
+                if (i % 10 === 0) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+            }
+            
+            try {
+                const results = await Promise.all(promises);
+                const successful = results.filter(r => r.success).length;
+                const failed = results.filter(r => !r.success).length;
+                
+                log(`Scale test completed: ${successful} successful, ${failed} failed connections`, 'success');
+                
+                statusElement.textContent = `✅ ${successful}/${connectionCount}`;
+                statusElement.className = 'status connected';
+                
+            } catch (error) {
+                log(`Scale test failed: ${error.message}`, 'error');
+                statusElement.textContent = 'Failed';
+                statusElement.className = 'status disconnected';
+            }
+            
+            activeTests.delete(connectionCount);
+            updateProgress(0);
+        }
+
+        async function runAllTests() {
+            const scales = [1, 10, 50, 100, 500, 1000];
+            
+            for (let scale of scales) {
+                await runScaleTest(scale);
+                // Wait between tests
+                await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+            
+            log('All scale tests completed!', 'success');
+        }
+
+        function runCustomTest() {
+            const customForm = document.getElementById('customTestForm');
+            customForm.style.display = customForm.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function executeCustomTest() {
+            const connections = parseInt(document.getElementById('customConnections').value);
+            const duration = parseInt(document.getElementById('testDuration').value);
+            
+            if (connections < 1 || connections > 10000) {
+                log('Please enter a valid number of connections (1-10000)', 'error');
+                return;
+            }
+            
+            log(`Starting custom test: ${connections} connections for ${duration} seconds`, 'info');
+            await runScaleTest(connections);
+        }
+
+        function stopAllTests() {
+            activeTests.clear();
+            log('All tests stopped', 'warning');
+            
+            // Reset status indicators
+            document.querySelectorAll('.status').forEach(status => {
+                if (status.textContent.includes('Running')) {
+                    status.textContent = 'Stopped';
+                    status.className = 'status disconnected';
+                }
+            });
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            log('Dashboard loaded successfully! 🚀', 'success');
+            log('Step 1: Enter your phone number and request OTP', 'info');
+            updateMetrics();
+        });
+    </script>
+</body>
+</html>

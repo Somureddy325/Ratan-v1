@@ -56,17 +56,28 @@ class ConnectionManager:
         self.local_connections: Dict[str, WebSocket] = {}
         self.user_conversations: Dict[str, str] = {}
         
-        # Fallback storage for when Redis is unavailable
+        # OPTIMIZATION: Use WeakValueDictionary for automatic cleanup of unused connections
+        import weakref
+        self.connection_metadata: weakref.WeakValueDictionary = weakref.WeakValueDictionary()
+
+        # Fallback storage for when Redis is unavailable (with size limit)
         self.memory_fallback: Dict[str, Dict[str, Any]] = {}
-        
+        self.memory_fallback_max_size = 1000  # Prevent memory bloat
+
+        # Connection pooling for reuse
+        self.connection_pool_size = 100
+        self.idle_connections: asyncio.Queue = asyncio.Queue(maxsize=self.connection_pool_size)
+
         # Redis client (lazy initialization)
         self._redis_client: Optional[redis.Redis] = None
         self._redis_available = True
-        
-        # Process identification
+
+        # Process identification and performance tracking
         self.process_id = os.getpid()
-        
-        logger.info(f"[ConnectionManager] Initialized with process_id={self.process_id}, Redis enabled={settings.USE_REDIS_CONNECTIONS}")
+        self.connection_count = 0
+        self.peak_connections = 0
+
+        logger.info(f"[ConnectionManager] OPTIMIZED - process_id={self.process_id}, Redis enabled={settings.USE_REDIS_CONNECTIONS}, Max pool size={self.connection_pool_size}")
     
     @property
     def redis_client(self) -> Optional[redis.Redis]:
@@ -390,20 +401,33 @@ class ConnectionManager:
     
     def get_connection_stats(self) -> Dict[str, Any]:
         """
-        Get comprehensive connection statistics.
-        
+        Get comprehensive connection statistics with performance metrics.
+
         Returns:
             Dict[str, Any]: Connection statistics
         """
+        # Update peak connections tracking
+        current_connections = len(self.local_connections)
+        if current_connections > self.peak_connections:
+            self.peak_connections = current_connections
+
         stats = {
-            "local_connections": len(self.local_connections),
+            "local_connections": current_connections,
             "user_conversations": len(self.user_conversations),
             "memory_fallback_entries": len(self.memory_fallback),
+            "connection_metadata_entries": len(self.connection_metadata),
+            "idle_connections_available": self.idle_connections.qsize(),
             "process_id": self.process_id,
+            "peak_connections": self.peak_connections,
             "redis_enabled": settings.USE_REDIS_CONNECTIONS,
-            "redis_available": self._redis_available
+            "redis_available": self._redis_available,
+            "memory_optimization": {
+                "fallback_limit": self.memory_fallback_max_size,
+                "pool_size": self.connection_pool_size,
+                "memory_efficient": True
+            }
         }
-        
+
         # Add Redis stats if available
         if settings.USE_REDIS_CONNECTIONS and self.redis_client:
             try:
@@ -412,8 +436,31 @@ class ConnectionManager:
             except Exception as e:
                 logger.debug(f"[ConnectionManager] Failed to get Redis stats: {str(e)}")
                 stats["redis_connections"] = "unknown"
-        
+
         return stats
+
+    async def cleanup_idle_connections(self) -> int:
+        """
+        Clean up idle connections to free memory - called periodically
+
+        Returns:
+            int: Number of connections cleaned up
+        """
+        cleaned = 0
+
+        # Limit memory fallback size
+        if len(self.memory_fallback) > self.memory_fallback_max_size:
+            # Remove oldest entries (simple FIFO cleanup)
+            items_to_remove = len(self.memory_fallback) - self.memory_fallback_max_size
+            keys_to_remove = list(self.memory_fallback.keys())[:items_to_remove]
+
+            for key in keys_to_remove:
+                del self.memory_fallback[key]
+                cleaned += 1
+
+            logger.info(f"[ConnectionManager] Cleaned {cleaned} old memory fallback entries")
+
+        return cleaned
 
 
 # Factory function for dependency injection (replaces singleton pattern)

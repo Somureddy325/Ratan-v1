@@ -42,16 +42,17 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
 # Expose port
 EXPOSE 8000
 
-# Use gunicorn for production with proper worker management
+# Use gunicorn for production with HIGH CONCURRENCY configuration
 CMD ["gunicorn", "main:app", \
      "--bind", "0.0.0.0:8000", \
-     "--workers", "4", \
+     "--workers", "8", \
      "--worker-class", "uvicorn.workers.UvicornWorker", \
-     "--worker-connections", "1000", \
-     "--max-requests", "1000", \
-     "--max-requests-jitter", "100", \
+     "--worker-connections", "2000", \
+     "--max-requests", "5000", \
+     "--max-requests-jitter", "500", \
      "--timeout", "120", \
      "--keep-alive", "2", \
+     "--preload-app", \
      "--log-level", "info", \
      "--access-logfile", "-", \
      "--error-logfile", "-"]

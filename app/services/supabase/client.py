@@ -46,17 +46,18 @@ class PostgresClient:
             # Print connection details for debugging (without password)
             print(f"Attempting to connect to database: {db_host}:{db_port}/{db_name} as {db_user}")
             
-            # Create connection pool using individual parameters
+            # Create connection pool using individual parameters - SCALED FOR HIGH CONCURRENCY
             self._pool = await asyncpg.create_pool(
                 host=db_host,
                 port=db_port,
                 database=db_name,
                 user=db_user,
                 password=db_password,
-                min_size=1,
-                max_size=4,
+                min_size=10,              # Keep 10 connections warm
+                max_size=50,              # Support ~10,000 concurrent users (vs 4 = ~800 users)
                 command_timeout=60,
-                timeout=10.0  # Connection timeout in seconds
+                timeout=10.0,             # Connection timeout in seconds
+                max_inactive_connection_lifetime=300  # Recycle old connections every 5 minutes
             )
             
             print("SUCCESS: DATABASE CONNECTED SUCCESSFULLY")

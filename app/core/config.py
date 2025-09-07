@@ -88,15 +88,15 @@ class Settings:
     REDIS_MAX_CONNECTIONS: int = int(os.getenv("REDIS_MAX_CONNECTIONS", "20"))
     REDIS_TIMEOUT: int = int(os.getenv("REDIS_TIMEOUT", "5"))  # seconds
     
-    # Phase 3: Redis Connection Management Settings (RISK-002 Mitigation)
-    USE_REDIS_CONNECTIONS: bool = os.getenv("USE_REDIS_CONNECTIONS", "false").lower() == "true"  # Default: disabled for safe rollout
-    REDIS_CONNECTION_POOL_SIZE: int = int(os.getenv("REDIS_CONNECTION_POOL_SIZE", "10"))  # Connection pool size
+    # Phase 3: Redis Connection Management Settings (ENABLED FOR PRODUCTION SCALING)
+    USE_REDIS_CONNECTIONS: bool = os.getenv("USE_REDIS_CONNECTIONS", "true").lower() == "true"  # Default: ENABLED for horizontal scaling
+    REDIS_CONNECTION_POOL_SIZE: int = int(os.getenv("REDIS_CONNECTION_POOL_SIZE", "50"))  # Increased pool size for high concurrency
     REDIS_SOCKET_KEEPALIVE: bool = os.getenv("REDIS_SOCKET_KEEPALIVE", "true").lower() == "true"  # Keep connections alive
     REDIS_HEALTH_CHECK_INTERVAL: int = int(os.getenv("REDIS_HEALTH_CHECK_INTERVAL", "30"))  # Health check interval in seconds
     
-    # WebSocket Redis Configuration (Phase 3: Connection State Management)
-    WS_CONNECTION_TTL: int = int(os.getenv("WS_CONNECTION_TTL", "1800"))  # 30 minutes TTL for connection state
-    WS_MAX_CONNECTIONS_PER_USER: int = int(os.getenv("WS_MAX_CONNECTIONS_PER_USER", "3"))  # Max connections per user
+    # WebSocket Redis Configuration (OPTIMIZED FOR HIGH SCALE)
+    WS_CONNECTION_TTL: int = int(os.getenv("WS_CONNECTION_TTL", "3600"))  # 1 hour TTL for connection state (increased from 30 min)
+    WS_MAX_CONNECTIONS_PER_USER: int = int(os.getenv("WS_MAX_CONNECTIONS_PER_USER", "5"))  # Max connections per user (increased from 3)
     WS_REDIS_KEY_PREFIX: str = os.getenv("WS_REDIS_KEY_PREFIX", "ws_connections")  # Redis key prefix for WebSocket state
     
     # WebSocket Connection Management Settings

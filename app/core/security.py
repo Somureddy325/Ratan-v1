@@ -1,3 +1,4 @@
+import os
 import secrets
 import logging
 from typing import Optional
@@ -22,14 +23,43 @@ def generate_api_key() -> str:
 async def verify_api_key(request: Request, api_key: Optional[str] = None) -> bool:
     """
     Verify API key for protected endpoints
-    For now, this is a placeholder for future implementation
+    Environment-aware: strict in production, permissive in development
     """
-    # In a real implementation, you would validate against stored API keys
-    # For now, we'll just log the access attempt and return True
-    client_host = request.client.host if request.client else "unknown"
-    logger.info(f"API access attempt from {client_host}")
+    from app.core.config import settings
     
-    # For development, we're not enforcing API key validation yet
+    # Get environment and production API key
+    environment = os.getenv("ENVIRONMENT", "development")
+    production_api_key = os.getenv("API_KEY", None)
+    
+    client_host = request.client.host if request.client else "unknown"
+    
+    # Development mode: permissive (current behavior)
+    if environment in ["development", "dev", "local"]:
+        logger.info(f"Dev mode: API access allowed from {client_host}")
+        return True
+    
+    # Production mode: require valid API key
+    if environment in ["production", "prod"]:
+        if not production_api_key:
+            logger.error("Production API key not configured")
+            return False
+            
+        # Extract API key from header or parameter
+        request_api_key = api_key or request.headers.get("X-API-Key")
+        
+        if not request_api_key:
+            logger.warning(f"Missing API key from {client_host}")
+            return False
+            
+        if request_api_key != production_api_key:
+            logger.warning(f"Invalid API key from {client_host}")
+            return False
+            
+        logger.info(f"Valid API key from {client_host}")
+        return True
+    
+    # Default: allow (for staging, test environments)
+    logger.info(f"Non-prod environment ({environment}): API access allowed from {client_host}")
     return True
 
 
